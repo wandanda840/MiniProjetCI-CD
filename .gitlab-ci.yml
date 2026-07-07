@@ -30,12 +30,16 @@ build_image:
     - docker push $IMAGE_NAME:$IMAGE_TAG
 
 
-# deploy:
-#   stage: deploy
-#   before_script:
-#     - chmod 400 $SSH_KEY
-#   script:
-#     - ssh -o StrictHostKeyChecking=no -i $SSH_KEY root@161.35.223.117 "
-#         docker login -u $REGISTRY_USER -p $REGISTRY_PASS &&
-#         docker ps -aq | xargs docker stop | xargs docker rm &&
-#         docker run -d -p 5000:5000 $IMAGE_NAME:$IMAGE_TAG"
+deploy:
+  stage: deploy
+  before_script:
+    - chmod 400 $SSH_KEY
+  script:                                               #adresse du serveur de production
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY root@161.35.223.117 " 
+        docker login -u $REGISTRY_USER -p $REGISTRY_PASS &&
+        docker ps -aq | xargs docker stop | xargs docker rm &&
+        docker run -d -p 5000:5000 $IMAGE_NAME:$IMAGE_TAG"
+
+        #On se logue en ssh sur le serveur de production, on stop et supprime les conteneurs existants, 
+        #puis on lance le nouveau conteneur avec l'image mise à jour.
+        #l'opération va puller le repo dockerhub pour récupérer la nouvelle image et la lancer.
